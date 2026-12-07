@@ -29,6 +29,15 @@ class Tests {
   }
 
   @Test
+  fun callingJavaTwiceReplacesJdkRelease() {
+    withTestProject("java-called-twice") {
+      gradleRunner(it, "printJdkRelease", "build").build().apply {
+        assertTrue(output.contains("jdkRelease=[-Xjdk-release=8]"))
+      }
+    }
+  }
+
+  @Test
   fun kotlinHigherThanKGPFails() {
     withTestProject("kotlin-higher-version") {
       gradleRunner(it, "build").buildAndFail().apply {
