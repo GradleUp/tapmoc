@@ -43,7 +43,13 @@ private class KgpImpl(private val dependencyHandler: DependencyHandler, extensio
              * Note that when using 'org.jetbrains.kotlin.multiplatform', we still enter this branch but it looks like `-Xjdk-release` is ignored in that case.
              * See https://youtrack.jetbrains.com/issue/KT-81606/com.android.kotlin.multiplatform.library-doesnt-error-on-Xjdk-release-usage.
              */
-            freeCompilerArgs.add("-Xjdk-release=${version}")
+            /**
+             * Replace any previous `-Xjdk-release` so that calling `java()` several times results in "last one wins"
+             * instead of passing the flag multiple times (which Kotlin 2.5+ warns about).
+             *
+             * See https://github.com/GradleUp/tapmoc/issues/122
+             */
+            freeCompilerArgs.set(freeCompilerArgs.get().filterNot { it.startsWith("-Xjdk-release=") } + "-Xjdk-release=${version}")
           }
           /**
            * jvmTarget needs to be set as well, or we get an error such as
